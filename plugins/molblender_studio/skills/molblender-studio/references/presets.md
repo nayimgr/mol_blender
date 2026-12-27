@@ -26,6 +26,8 @@ General presets work on any structure. Chain-specific presets select chain IDs f
 | `flare_clay` | Matte thick cartoons: neutral context chains, highlighted chains colored N to C with the flare palette. | 1600×1200, 128 samples | any structure |  |
 | `crest_clay` | Matte thick cartoons on a light background: neutral context chains, highlighted chains in the crest palette. | 1600×1200, 128 samples | any structure |  |
 | `crest_clay_dark` | Dark-page version of crest_clay: graphite context chains and a brighter crest palette. | 1600×1200, 128 samples | any structure |  |
+| `crest_ligand` | Ligand close-up: crest-colored ligand sticks, neutral pocket side chains with colored heteroatoms, matte neutral cartoons. | 1600×1200, 128 samples | any structure |  |
+| `crest_ligand_dark` | Dark-page version of crest_ligand. | 1600×1200, 128 samples | any structure |  |
 | `flare_sand` | Thick cartoons with sandy grain: neutral context chains and flare highlighted chains. | 1600×1200, 128 samples | any structure |  |
 | `flare_fur` | Furry flare highlighted chains among matte neutral thick cartoons. | 1600×1200, 128 samples | any structure |  |
 | `flare_glass` | Glass flare highlighted chains among matte neutral thick cartoons. | 1600×1200, 128 samples | any structure |  |

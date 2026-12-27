@@ -5,7 +5,8 @@ import pytest
 from mol_blender import chain_scheme, core
 from mol_blender.presets import preset_path, required_capabilities
 
-SCHEME_PRESETS = ("flare_clay", "flare_sand", "flare_fur", "flare_glass", "crest_clay", "crest_clay_dark")
+SCHEME_PRESETS = ("flare_clay", "flare_sand", "flare_fur", "flare_glass", "crest_clay", "crest_clay_dark",
+                  "crest_ligand", "crest_ligand_dark")
 
 
 def style(name="flare_clay"):
@@ -77,3 +78,11 @@ def test_texture_capabilities_and_invalid_combinations():
     moving["output"]["animation"] = {"mode": "none", "states": [1, 2]}
     with pytest.raises(core.StyleValidationError, match="static fur"):
         core.validate_style_document(moving)
+
+
+def test_ligand_presets_highlight_no_chain_until_named():
+    doc = chain_scheme.resolve(style("crest_ligand"), {"A": 100, "B": 300}, ["A", "B"])
+    assert chains(doc, "highlight_cartoon") is None and chains(doc, "context_cartoon") == ["A", "B"]
+    named = style("crest_ligand")
+    named["geometry"]["chain_scheme"]["highlight_chains"] = ["A"]
+    assert chains(chain_scheme.resolve(named, {"A": 100, "B": 300}, ["A", "B"]), "highlight_cartoon") == ["A"]

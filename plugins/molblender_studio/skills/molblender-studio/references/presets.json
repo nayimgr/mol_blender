@@ -407,6 +407,40 @@
     "default": false
   },
   {
+    "id": "crest_ligand",
+    "aliases": [],
+    "description": "Ligand close-up: crest-colored ligand sticks, neutral pocket side chains with colored heteroatoms, matte neutral cartoons.",
+    "material": "clay",
+    "representations": [
+      "cartoon",
+      "sticks"
+    ],
+    "width": 1600,
+    "height": 1200,
+    "samples": 128,
+    "chain_specific": false,
+    "chain_selections": [],
+    "example_structure": "",
+    "default": false
+  },
+  {
+    "id": "crest_ligand_dark",
+    "aliases": [],
+    "description": "Dark-page version of crest_ligand.",
+    "material": "clay",
+    "representations": [
+      "cartoon",
+      "sticks"
+    ],
+    "width": 1600,
+    "height": 1200,
+    "samples": 128,
+    "chain_specific": false,
+    "chain_selections": [],
+    "example_structure": "",
+    "default": false
+  },
+  {
     "id": "flare_sand",
     "aliases": [],
     "description": "Thick cartoons with sandy grain: neutral context chains and flare highlighted chains.",

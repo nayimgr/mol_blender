@@ -37,6 +37,8 @@ def sample(colors, position):
 
 
 def highlighted_chains(requested, protein_lengths, all_chains):
+    if requested == "none":
+        return []
     if requested != "auto":
         missing = [chain for chain in requested if chain not in all_chains]
         if missing:

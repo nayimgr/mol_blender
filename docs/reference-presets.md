@@ -2,7 +2,7 @@
 
 Choose a built-in look with `--preset ID` in the CLI or `preset=ID` in PyMOL.
 `mint_sky_assembly` is the default. The [README gallery](../README.md#preset-gallery)
-shows featured styles; `mol-blender presets` lists all 23 built-ins and your
+shows featured styles; `mol-blender presets` lists all 25 built-ins and your
 saved presets. PNG is the default output; `--save-blend` explicitly saves a scene.
 
 ## Public structure examples
@@ -45,12 +45,18 @@ swapped by a page's light/dark theme. World colors are linear values, so dark
 backgrounds need much smaller hex values than their appearance: `#030303` renders
 as about `#1C1C1C`.
 
+`crest_ligand` and `crest_ligand_dark` use the same neutrals for ligand close-ups.
+Every ligand (not water or common ions) gets thick sticks with crest-colored carbons.
+Side chains of residues within 4 Å keep neutral carbons with colored heteroatoms;
+backbone atoms of those residues are not drawn as sticks. No chain is highlighted
+unless you name one. Orient and zoom on the ligand before rendering.
+
 `geometry.chain_scheme` controls the colors:
 
 - `highlight_chains`: `"auto"` (default) or a list such as `["A"]`. Auto picks the
   protein chains near the shortest length when that is at most 70% of the longest
   chain, as with a binder on its target; otherwise the first protein chain. Name the
-  chains when that is not what you want.
+  chains when that is not what you want, or use `"none"`.
 - `highlight_mode`: `"sequence"` runs the palette from N to C terminus; `"chain"`
   gives each highlighted chain one flat step of the palette.
 - `highlight`: `flare`, `crest`, `mako`, `rocket` (sampled from seaborn) or 2–8 hex colors.
