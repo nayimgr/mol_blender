@@ -83,6 +83,50 @@ def apply_atom_attributes(molecule, view, style):
     store(colors, "Color", atype="FLOAT_COLOR")
 
 
+def fuse_mesh(obj, voxel_angstrom, material):
+    """Replace an isolated style's overlapping pieces with one closed, colored solid.
+
+    Cartoon segments intersect each other; glass and fur would show those inner
+    walls. Colors come from the nearest vertex of the original mesh.
+    """
+    bpy.context.view_layer.update()
+    source = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    if not source.polygons:
+        raise RuntimeError("fuse_angstrom: the style has no mesh to fuse")
+    obj.modifiers.clear()
+    obj.data = source
+    remesh = obj.modifiers.new("Fuse overlapping segments", "REMESH")
+    remesh.mode = "VOXEL"
+    remesh.voxel_size = voxel_angstrom * .01
+    remesh.use_smooth_shade = True
+    smooth = obj.modifiers.new("Smooth fused surface", "SMOOTH")
+    smooth.factor = .5
+    smooth.iterations = 8
+    bpy.context.view_layer.update()
+    fused = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    tree = KDTree(len(source.vertices))
+    for index, vertex in enumerate(source.vertices):
+        tree.insert(vertex.co, index)
+    tree.balance()
+    nearest = np.fromiter((tree.find(vertex.co)[1] for vertex in fused.vertices), np.int64, len(fused.vertices))
+    for name in ("Color", "ElementColor", "SequenceColor", "SequenceElementColor"):
+        attribute = source.attributes.get(name)
+        if attribute is None or attribute.domain != "POINT":
+            continue
+        colors = np.empty(len(source.vertices) * 4, dtype=np.float32)
+        attribute.data.foreach_get("color", colors)
+        old = fused.attributes.get(name)
+        if old is not None:
+            fused.attributes.remove(old)
+        target = fused.attributes.new(name, "FLOAT_COLOR", "POINT")
+        target.data.foreach_set("color", colors.reshape(-1, 4)[nearest].ravel())
+    fused.materials.clear()
+    fused.materials.append(material)
+    fused.polygons.foreach_set("material_index", np.zeros(len(fused.polygons), dtype=np.int32))
+    obj.modifiers.clear()
+    obj.data = fused
+
+
 def round_edges(objects, config):
     if not config or config.get("radius_angstrom", 0) <= 0:
         return 0

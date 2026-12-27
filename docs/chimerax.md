@@ -26,12 +26,18 @@ open /path/to/mol_blender/chimerax_bridge/molblender_cmd.py
 ```
 molblender [models] [preset NAME] [output PATH] [width W] [height H] [rough true|false]
            [dssp true|false] [transparent true|false] [timeout SECONDS]
+           [highlight CHAINS] [palette NAME] [rainbow true|false]
 molblender export PATH [models] [dssp true|false]
 ```
 
-- `molblender rough true` renders a quick preview with the default preset and
+- `molblender rough true` renders a quick preview with `flare_clay`, the default
+  preset in ChimeraX (other clients keep `mint_sky_assembly`), and
   shows a thumbnail and the file path in the Log. Without `output`, the PNG is
   kept under the system temporary folder in `mol-blender-chimerax/`.
+- `highlight`, `palette` and `rainbow` adjust the
+  [flare presets](reference-presets.md#flare-family-neutral-context-highlighted-chains):
+  `molblender preset flare_clay highlight #1/A palette crest rainbow false`. The whole
+  chain of any selected residue is highlighted. Other presets reject these options.
 - `molblender export scene.json` writes the bundle only; render it later with
   `mol-blender render scene.json -o out.png`.
 - The command blocks ChimeraX until Blender finishes, like PyMOL's `mol_blender`.

@@ -2,6 +2,7 @@
 
   molblender [models] [preset NAME] [output PATH] [width W] [height H] [rough true|false]
              [dssp true|false] [transparent true|false] [timeout SECONDS]
+             [highlight CHAINS] [palette NAME] [rainbow true|false]
   molblender export PATH [models] [dssp true|false]
 
 Exports the current scene to the renderer's data-only bundle and renders it
@@ -26,6 +27,10 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from chimerax_bridge.export import build_render_payload  # noqa: E402
+
+
+# ChimeraX only; the CLI, PyMOL and MCP keep the shared renderer default.
+DEFAULT_PRESET = "flare_clay"
 
 
 def config_root() -> Path:
@@ -56,7 +61,7 @@ def renderer_environment() -> dict:
 
 
 def render_command(bundle: Path, output: Path, *, preset=None, width=None, height=None,
-                   rough=None, transparent=None, timeout=600.0) -> list[str]:
+                   rough=None, transparent=None, timeout=600.0, overrides=None) -> list[str]:
     command = renderer_command() + ["render", str(bundle), "-o", str(output), "--timeout", str(float(timeout))]
     if preset:
         command += ["--preset", preset]
@@ -68,7 +73,28 @@ def render_command(bundle: Path, output: Path, *, preset=None, width=None, heigh
         command.append("--rough" if rough else "--no-rough")
     if transparent is not None:
         command.append("--transparent" if transparent else "--no-transparent")
+    if overrides:
+        command += ["--overrides-json", str(overrides)]
     return command
+
+
+def scheme_overrides(payload, highlight=None, palette=None, rainbow=None) -> dict:
+    """Style edits for presets with a chain_scheme (the flare_* family)."""
+    scheme = {}
+    if highlight is not None:
+        mapping = payload.get("provenance", {}).get("chain_mapping")
+        chains = dict.fromkeys((r.structure.name, r.chain_id) for r in highlight)
+        if not chains:
+            raise ValueError("highlight matched no residues")
+        missing = [f"{name}:{chain}" for name, chain in chains if mapping and f"{name}:{chain}" not in mapping]
+        if missing:
+            raise ValueError("highlight chains are not in the exported models: " + ", ".join(missing))
+        scheme["highlight_chains"] = [mapping[f"{name}:{chain}"] if mapping else chain for name, chain in chains]
+    if palette:
+        scheme["highlight"] = palette
+    if rainbow is not None:
+        scheme["highlight_mode"] = "sequence" if rainbow else "chain"
+    return {"geometry": {"chain_scheme": scheme}} if scheme else {}
 
 
 def default_output(run_id: str) -> Path:
@@ -105,9 +131,15 @@ def molblender_export(session, path, models=None, dssp=False):
     return str(target)
 
 
-def molblender(session, models=None, preset=None, output=None, width=None, height=None,
-               rough=None, dssp=False, transparent=None, timeout=600.0):
+def molblender(session, models=None, preset=DEFAULT_PRESET, output=None, width=None, height=None,
+               rough=None, dssp=False, transparent=None, timeout=600.0, highlight=None, palette=None,
+               rainbow=None):
     payload = build_render_payload(session, _structures(models), dssp=dssp)
+    try:
+        overrides = scheme_overrides(payload, highlight, palette, rainbow)
+    except ValueError as exc:
+        from chimerax.core.errors import UserError
+        raise UserError(f"molblender: {exc}") from exc
     for note in payload.get("provenance", {}).get("ignored_models", []):
         session.logger.warning("molblender: skipped " + note)
     target = Path(output).expanduser().resolve() if output else default_output(payload["run_id"])
@@ -116,8 +148,12 @@ def molblender(session, models=None, preset=None, output=None, width=None, heigh
     with tempfile.TemporaryDirectory(prefix="chimerax-blender-") as temporary:
         bundle = Path(temporary) / "bundle.json"
         bundle.write_text(json.dumps(payload, allow_nan=False))
+        overrides_file = None
+        if overrides:
+            overrides_file = Path(temporary) / "overrides.json"
+            overrides_file.write_text(json.dumps(overrides))
         command = render_command(bundle, target, preset=preset, width=width, height=height,
-                                 rough=rough, transparent=transparent, timeout=timeout)
+                                 rough=rough, transparent=transparent, timeout=timeout, overrides=overrides_file)
         session.logger.status("molblender: rendering with Blender...")
         # Blocks ChimeraX until Blender finishes, like PyMOL's mol_blender command.
         result = subprocess.run(command, env=renderer_environment(), capture_output=True, text=True)
@@ -136,12 +172,13 @@ def molblender(session, models=None, preset=None, output=None, width=None, heigh
 def register_commands(logger):
     from chimerax.core.commands import (BoolArg, CmdDesc, FloatArg, PositiveIntArg, SaveFileNameArg,
                                         StringArg, register)
-    from chimerax.atomic import AtomicStructuresArg
+    from chimerax.atomic import AtomicStructuresArg, ResiduesArg
     render_desc = CmdDesc(
         optional=[("models", AtomicStructuresArg)],
         keyword=[("preset", StringArg), ("output", SaveFileNameArg), ("width", PositiveIntArg),
                  ("height", PositiveIntArg), ("rough", BoolArg), ("dssp", BoolArg),
-                 ("transparent", BoolArg), ("timeout", FloatArg)],
+                 ("transparent", BoolArg), ("timeout", FloatArg), ("highlight", ResiduesArg),
+                 ("palette", StringArg), ("rainbow", BoolArg)],
         synopsis="Render the current scene with mol-blender")
     export_desc = CmdDesc(
         required=[("path", SaveFileNameArg)],

@@ -745,6 +745,92 @@
                 "maximum": 0.1
               }
             }
+          },
+          "ior": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "grain": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "size_angstrom",
+              "strength",
+              "depth_angstrom",
+              "pigment"
+            ],
+            "properties": {
+              "size_angstrom": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 20
+              },
+              "strength": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "depth_angstrom": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "pigment": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "fur": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "length_angstrom",
+              "radius_angstrom",
+              "density",
+              "bend",
+              "curl",
+              "root_darkening"
+            ],
+            "properties": {
+              "length_angstrom": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 20
+              },
+              "radius_angstrom": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "density": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 500
+              },
+              "bend": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "curl": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "root_darkening": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "tint_strength": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
           }
         }
       },
@@ -1086,6 +1172,11 @@
               "SequenceColor",
               "SequenceElementColor"
             ]
+          },
+          "fuse_angstrom": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2
           }
         }
       }
@@ -1237,6 +1328,86 @@
               "pattern": "^#[0-9A-Fa-f]{6}$"
             }
           }
+        },
+        "chain_scheme": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "highlight",
+            "context"
+          ],
+          "properties": {
+            "highlight": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "flare",
+                    "crest",
+                    "mako",
+                    "rocket"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  }
+                }
+              ]
+            },
+            "context": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "flare",
+                    "crest",
+                    "mako",
+                    "rocket"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  }
+                }
+              ]
+            },
+            "highlight_mode": {
+              "type": "string",
+              "enum": [
+                "sequence",
+                "chain"
+              ]
+            },
+            "highlight_chains": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "auto"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                }
+              ]
+            }
+          }
         }
       }
     }
@@ -1294,6 +1465,13 @@
         },
         "expand_to_residue": {
           "type": "boolean"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "highlight",
+            "context"
+          ]
         }
       }
     },

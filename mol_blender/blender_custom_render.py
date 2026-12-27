@@ -1245,6 +1245,8 @@ def _create_material(name: str, cfg: dict[str, Any]) -> bpy.types.Material:
     _set_bsdf_input(bsdf, ("Roughness",), float(cfg.get("roughness", 0.45)))
     _set_bsdf_input(bsdf, ("Specular IOR Level", "Specular"), float(cfg.get("specular", 0.25)))
     _set_bsdf_input(bsdf, ("Transmission Weight", "Transmission"), float(cfg.get("transmission", 0.0)))
+    if "ior" in cfg:
+        _set_bsdf_input(bsdf, ("IOR",), float(cfg["ior"]))
     _set_bsdf_input(bsdf, ("Coat Weight", "Coat"), float(cfg.get("coat", 0.0)))
     _set_bsdf_input(bsdf, ("Alpha",), alpha)
     if emission_strength > 0:
@@ -3749,6 +3751,25 @@ def _apply_pymol_ss_hints(load_result: Any, view_doc: dict[str, Any]) -> int:
         return 0
 
 
+def _resolve_chain_scheme(style_doc: dict[str, Any], load_result: Any) -> dict[str, Any]:
+    """Turn highlight/context roles into this structure's chains."""
+    if not style_doc.get("geometry", {}).get("chain_scheme"):
+        return style_doc
+    from mol_blender.chain_scheme import resolve
+    atoms = _get_atom_array(load_result)
+    count = _atom_array_count(atoms)
+    polymer, nucleic, _ = _semantic_masks(atoms, count)
+    residues: dict[str, set] = {}
+    protein: dict[str, set] = {}
+    insertion = getattr(atoms, "ins_code", [""] * count)
+    for index in np.flatnonzero(polymer):
+        chain, residue = str(atoms.chain_id[index]), (int(atoms.res_id[index]), str(insertion[index]))
+        residues.setdefault(chain, set()).add(residue)
+        if not nucleic[index]:
+            protein.setdefault(chain, set()).add(residue)
+    return resolve(style_doc, {chain: len(found) for chain, found in protein.items()}, residues)
+
+
 def _render(args: argparse.Namespace) -> None:
     from mol_blender.engine import protect
     protect('render')
@@ -3816,6 +3837,7 @@ def _render(args: argparse.Namespace) -> None:
     _apply_auth_chain_override(load_result, structure_path)
     ss_applied = _apply_pymol_ss_hints(load_result, view_doc)
     from mol_blender.geometry import apply_atom_attributes, round_edges
+    style_doc = _resolve_chain_scheme(style_doc, load_result)
     apply_atom_attributes(load_result, view_doc, style_doc)
     if ss_applied > 0 and _env_bool("PRESS_DEBUG_STYLE_SELECTIONS", False):
         print(f"Bridge Custom: applied PyMOL SS hints atoms={ss_applied} object=BridgeCustom")
@@ -3983,7 +4005,7 @@ def _render(args: argparse.Namespace) -> None:
         style_load_result = load_result
         style_base_obj = base_obj
         isolate_wire = "wireframe_width_angstrom" in style_cfg
-        if isolate_surface_cutout or isolate_wire:
+        if isolate_surface_cutout or isolate_wire or "fuse_angstrom" in style_cfg:
             style_object_name = f"BridgeCustom_{style_idx}"
             style_load_result = _load_with_ccd_retry(structure_path, style_object_name)
             _apply_auth_chain_override(style_load_result, structure_path)
@@ -4220,6 +4242,9 @@ def _render(args: argparse.Namespace) -> None:
         if isolate_wire:
             _apply_surface_wireframe(style_base_obj, style_cfg["wireframe_width_angstrom"],
                                     style_cfg.get("wireframe_spacing_angstrom", 1.0), cutout_camera_axis)
+        if "fuse_angstrom" in style_cfg:
+            from mol_blender.geometry import fuse_mesh
+            fuse_mesh(style_base_obj, style_cfg["fuse_angstrom"], material)
         if style_kind_lower == "sticks" and _is_ligand_style(style_cfg):
             runtime_ligand_backend = "mn_native_sticks"
         if _is_polymer_cartoon_style(style_cfg):
@@ -4400,6 +4425,13 @@ def _render(args: argparse.Namespace) -> None:
         yaw_offset_deg=yaw_offset_for_lights,
     )
 
+    fur_strands = 0
+    if any(cfg.get("fur") for cfg in material_config.values()):
+        from mol_blender.fur import add_fur
+        fur_strands = add_fur(created_objects, material_config, seed=int(style_doc["renderer"].get("seed", 0)),
+                              follow_color=bool(style_doc.get("color_follow", {}).get("enabled")
+                                                and view_doc.get("color_hints", {}).get("atoms")))
+
     output_png.parent.mkdir(parents=True, exist_ok=True)
     scene.render.filepath = str(output_png)
 
@@ -4475,6 +4507,8 @@ def _render(args: argparse.Namespace) -> None:
             }
             manifest_doc["resolution"] = [scene.render.resolution_x, scene.render.resolution_y]
             manifest_doc["rounded_objects"] = rounded_objects
+            if fur_strands:
+                manifest_doc["fur_strands"] = fur_strands
             manifest_doc["ligand_backend"] = runtime_ligand_backend
             manifest_doc["ligand_atom_spheres"] = bool(runtime_ligand_atom_spheres)
             # Backward-compatible aliases.

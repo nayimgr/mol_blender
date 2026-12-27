@@ -354,5 +354,73 @@
     ],
     "example_structure": "1SPS",
     "default": false
+  },
+  {
+    "id": "flare_clay",
+    "aliases": [],
+    "description": "Matte thick cartoons: neutral context chains, highlighted chains colored N to C with the flare palette.",
+    "material": "clay",
+    "representations": [
+      "cartoon",
+      "sticks"
+    ],
+    "width": 1600,
+    "height": 1200,
+    "samples": 128,
+    "chain_specific": false,
+    "chain_selections": [],
+    "example_structure": "",
+    "default": false
+  },
+  {
+    "id": "flare_sand",
+    "aliases": [],
+    "description": "Thick cartoons with sandy grain: neutral context chains and flare highlighted chains.",
+    "material": "clay",
+    "representations": [
+      "cartoon",
+      "sticks"
+    ],
+    "width": 1600,
+    "height": 1200,
+    "samples": 128,
+    "chain_specific": false,
+    "chain_selections": [],
+    "example_structure": "",
+    "default": false
+  },
+  {
+    "id": "flare_fur",
+    "aliases": [],
+    "description": "Furry flare highlighted chains among matte neutral thick cartoons.",
+    "material": "clay",
+    "representations": [
+      "cartoon",
+      "sticks"
+    ],
+    "width": 1600,
+    "height": 1200,
+    "samples": 128,
+    "chain_specific": false,
+    "chain_selections": [],
+    "example_structure": "",
+    "default": false
+  },
+  {
+    "id": "flare_glass",
+    "aliases": [],
+    "description": "Glass flare highlighted chains among matte neutral thick cartoons.",
+    "material": "clay",
+    "representations": [
+      "cartoon",
+      "sticks"
+    ],
+    "width": 1600,
+    "height": 1200,
+    "samples": 128,
+    "chain_specific": false,
+    "chain_selections": [],
+    "example_structure": "",
+    "default": false
   }
 ]

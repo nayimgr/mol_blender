@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -201,3 +202,25 @@ def test_real_chimerax_export_is_a_valid_bundle(tmp_path):
     mapping = payload["provenance"]["chain_mapping"]
     assert len(set(mapping.values())) == len(mapping)
     assert payload["ss_hints"]["by_chain_resi"] and payload["color_hints"]["atoms"]
+
+
+def test_highlight_options_become_chain_scheme_overrides():
+    from chimerax_bridge import molblender_cmd
+    residue = lambda name, chain: SimpleNamespace(structure=SimpleNamespace(name=name), chain_id=chain)
+    picked = [residue("binder", "A"), residue("binder", "A")]
+    single = molblender_cmd.scheme_overrides({"provenance": {}}, picked, "crest", False)
+    assert single == {"geometry": {"chain_scheme": {"highlight_chains": ["A"], "highlight": "crest",
+                                                    "highlight_mode": "chain"}}}
+    renamed = {"provenance": {"chain_mapping": {"target:A": "A", "binder:A": "B"}}}
+    assert molblender_cmd.scheme_overrides(renamed, picked)["geometry"]["chain_scheme"] == {"highlight_chains": ["B"]}
+    with pytest.raises(ValueError, match="not in the exported models"):
+        molblender_cmd.scheme_overrides(renamed, [residue("other", "A")])
+    assert molblender_cmd.scheme_overrides({}) == {}
+
+
+def test_chimerax_default_preset_is_a_builtin():
+    import inspect
+    from chimerax_bridge import molblender_cmd
+    from mol_blender.presets import DEFAULT_PRESET, PRESET_STYLE_FILENAMES
+    assert inspect.signature(molblender_cmd.molblender).parameters["preset"].default == "flare_clay"
+    assert "flare_clay" in PRESET_STYLE_FILENAMES and DEFAULT_PRESET == "mint_sky_assembly"

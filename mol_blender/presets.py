@@ -43,6 +43,14 @@ _PRESETS = (
      "Sequence-colored teal-blue-violet ribbons, mint chain B and atom-colored phosphoresidue glow on a bright background.", (), "clay"),
     ("northern_nights_cutaway", "style_preset_northern_nights_cutaway.json", "northern_nights_cutaway.png",
      "Rounded pocket cut with the violet-blue binder palette, teal-mint peptide and phosphoresidue glow on black.", (), "clay"),
+    ("flare_clay", "style_preset_flare_clay.json", "flare_clay.png",
+     "Matte thick cartoons: neutral context chains, highlighted chains colored N to C with the flare palette.", (), "clay"),
+    ("flare_sand", "style_preset_flare_sand.json", "flare_sand.png",
+     "Thick cartoons with sandy grain: neutral context chains and flare highlighted chains.", (), "clay"),
+    ("flare_fur", "style_preset_flare_fur.json", "flare_fur.png",
+     "Furry flare highlighted chains among matte neutral thick cartoons.", (), "clay"),
+    ("flare_glass", "style_preset_flare_glass.json", "flare_glass.png",
+     "Glass flare highlighted chains among matte neutral thick cartoons.", (), "clay"),
 )
 DEFAULT_PRESET = IMAGE["preset"]
 PRESET_STYLE_FILENAMES = {row[0]: row[1] for row in _PRESETS}
@@ -67,13 +75,15 @@ def required_capabilities(style: dict) -> list[str]:
     if style.get("geometry", {}).get("edge_rounding", {}).get("radius_angstrom", 0) > 0:
         required.add("geometry.edge_rounding")
     for material in style["materials"].values():
-        for field, capability in (("frosted", "material.frosted_grid"), ("color_gradient", "material.color_gradient"), ("color_attribute", "material.attribute_color"), ("glow", "material.fog_glow"), ("edge_highlight", "material.edge_highlight")):
+        for field, capability in (("frosted", "material.frosted_grid"), ("color_gradient", "material.color_gradient"), ("color_attribute", "material.attribute_color"), ("glow", "material.fog_glow"), ("edge_highlight", "material.edge_highlight"), ("grain", "material.grain"), ("fur", "material.fur")):
             if field in material:
                 required.add(capability)
     if "element_palette" in style.get("geometry", {}):
         required.add("geometry.element_palette")
     if "chain_sequence_palettes" in style.get("geometry", {}):
         required.add("geometry.chain_sequence_palettes")
+    if "chain_scheme" in style.get("geometry", {}):
+        required.add("geometry.chain_scheme")
     if "polar_contacts" in style.get("geometry", {}):
         required.add("geometry.polar_contacts")
     if any(s.get("atom_color_attribute") for s in style["styles"]):
@@ -100,6 +110,8 @@ def required_capabilities(style: dict) -> list[str]:
         required.add("representation.surface_smoothing")
     if any("wireframe_width_angstrom" in entry for entry in style["styles"]):
         required.add("representation.wire_mesh")
+    if any("fuse_angstrom" in entry for entry in style["styles"]):
+        required.add("representation.fused_mesh")
     if any(entry.get("color_by_chain") is False for entry in style["styles"]):
         required.add("material.uniform_polymer_color")
     if any("nucleic_base_scale" in entry for entry in style["styles"]):

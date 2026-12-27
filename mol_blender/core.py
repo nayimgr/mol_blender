@@ -296,6 +296,12 @@ def validate_style_document(style_doc: dict[str, Any]) -> dict[str, Any]:
 
     materials = style_doc.get("materials", {})
     styles = style_doc.get("styles", [])
+    geometry_keys = style_doc.get("geometry", {})
+    geometry_keys = geometry_keys if isinstance(geometry_keys, dict) else {}
+    has_scheme = bool(geometry_keys.get("chain_scheme"))
+    has_sequence_colors = has_scheme or bool(geometry_keys.get("chain_sequence_palettes"))
+    if has_scheme and geometry_keys.get("chain_sequence_palettes"):
+        errors.append("geometry: choose chain_scheme or chain_sequence_palettes, not both")
     for idx, style in enumerate(styles if isinstance(styles, list) else []):
         if not isinstance(style, dict):
             continue
@@ -304,12 +310,15 @@ def validate_style_document(style_doc: dict[str, Any]) -> dict[str, Any]:
             errors.append(f"{prefix}.nucleic_base_scale requires cartoon style")
         if "wireframe_spacing_angstrom" in style and "wireframe_width_angstrom" not in style:
             errors.append(f"{prefix}.wireframe_spacing_angstrom requires wireframe_width_angstrom")
+        if "fuse_angstrom" in style and (style.get("style") not in ("cartoon", "ribbon", "surface")
+                                         or style.get("ligand_cutout_radius") or "wireframe_width_angstrom" in style):
+            errors.append(f"{prefix}.fuse_angstrom requires an uncut cartoon, ribbon or surface style")
         reference = style.get("material")
         atom_attribute = style.get("atom_color_attribute", "")
         geometry_cfg = style_doc.get("geometry", {})
         if atom_attribute and isinstance(geometry_cfg, dict):
-            if str(atom_attribute).startswith("Sequence") and not geometry_cfg.get("chain_sequence_palettes"):
-                errors.append(f"{prefix}.atom_color_attribute requires geometry.chain_sequence_palettes")
+            if str(atom_attribute).startswith("Sequence") and not has_sequence_colors:
+                errors.append(f"{prefix}.atom_color_attribute requires geometry.chain_sequence_palettes or geometry.chain_scheme")
             if atom_attribute in ("ElementColor", "SequenceElementColor") and not geometry_cfg.get("element_palette"):
                 errors.append(f"{prefix}.atom_color_attribute requires geometry.element_palette")
         if style.get("ligand_cutout_mode") == "ellipsoid":
@@ -328,6 +337,11 @@ def validate_style_document(style_doc: dict[str, Any]) -> dict[str, Any]:
             errors.append(f"{prefix}.material references '{reference}', which is not defined in materials")
         for key in ("selection", "fallback_selection", "ligand_cutout_selection"):
             selection = style.get(key)
+            if isinstance(selection, dict) and "role" in selection:
+                if key != "selection" or not has_scheme:
+                    errors.append(f"{prefix}.{key}.role requires a primary selection and geometry.chain_scheme")
+                elif "chain" in selection:
+                    errors.append(f"{prefix}.{key}: choose role or chain, not both")
             bounds = selection.get("residue_range") if isinstance(selection, dict) else None
             if (isinstance(bounds, list) and len(bounds) == 2
                     and all(isinstance(v, (int, float)) for v in bounds) and bounds[0] > bounds[1]):
@@ -382,10 +396,12 @@ def validate_style_document(style_doc: dict[str, Any]) -> dict[str, Any]:
         for field in ("color_attribute", "emission_attribute"):
             attribute = material.get(field, "")
             geometry_cfg = geometry if isinstance(geometry, dict) else {}
-            if isinstance(attribute, str) and attribute.startswith("Sequence") and not geometry_cfg.get("chain_sequence_palettes"):
-                errors.append(f"materials.{name}.{field} requires geometry.chain_sequence_palettes")
+            if isinstance(attribute, str) and attribute.startswith("Sequence") and not has_sequence_colors:
+                errors.append(f"materials.{name}.{field} requires geometry.chain_sequence_palettes or geometry.chain_scheme")
             if attribute in ("ElementColor", "SequenceElementColor") and not geometry_cfg.get("element_palette"):
                 errors.append(f"materials.{name}.{field} requires geometry.element_palette")
+        if material.get("paint") and (material.get("grain") or material.get("fur")):
+            errors.append(f"materials.{name}: paint cannot be combined with grain or fur")
         if material.get("emission_attribute") and material.get("edge_highlight"):
             errors.append(f"materials.{name}: emission_attribute cannot be combined with edge_highlight")
         if material.get("emission_halo") and not material.get("emission_strength", 0):
@@ -402,11 +418,13 @@ def validate_style_document(style_doc: dict[str, Any]) -> dict[str, Any]:
             isinstance(entry, dict) and entry.get("ligand_cutout_radius", 0) for entry in style_doc.get("styles", [])):
         errors.append("output.animation.lid needs a preset with a ligand cutout, such as cyan_mint_cutaway")
     if isinstance(animation, dict) and animation.get("states"):
+        if any(isinstance(m, dict) and m.get("fur") for m in material_rows):
+            errors.append("state animations cannot use static fur strands")
         if isinstance(geometry, dict) and geometry.get("polar_contacts"):
             errors.append("state animations cannot use static polar contact guides")
         for entry in style_doc.get("styles", []):
-            if isinstance(entry, dict) and (entry.get("ligand_cutout_radius", 0) or "wireframe_width_angstrom" in entry):
-                errors.append(f"styles.{entry.get('name')}: state animations cannot follow cut surfaces or wire overlays; choose a preset without them")
+            if isinstance(entry, dict) and (entry.get("ligand_cutout_radius", 0) or "wireframe_width_angstrom" in entry or "fuse_angstrom" in entry):
+                errors.append(f"styles.{entry.get('name')}: state animations cannot follow cut surfaces, fused meshes or wire overlays; choose a preset without them")
     for path, direction in gradients:
         if isinstance(direction, list) and direction and all(isinstance(v, (int, float)) for v in direction) and not any(direction):
             errors.append(f"{path} must be nonzero")

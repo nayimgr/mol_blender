@@ -58,6 +58,38 @@ def _surface_grid(tree, vector, normal, scale, width):
     return _math(tree, "MAXIMUM", _math(tree, "MAXIMUM", lines[0], lines[1]), lines[2])
 
 
+def _apply_grain(tree, bsdf, grain, pigment, base):
+    """Packed sand grains: rounded cell relief plus a tint per grain."""
+    vector, _ = _angstrom_coordinates(tree)
+    cells = tree.nodes.new("ShaderNodeTexVoronoi")
+    cells.name = "Sand grains"
+    cells.inputs["Scale"].default_value = 1.0 / grain["size_angstrom"]
+    tree.links.new(vector, cells.inputs["Vector"])
+    bump = tree.nodes.new("ShaderNodeBump")
+    bump.name = "Sand relief"
+    bump.invert = True  # Distance is zero at the center of each grain.
+    bump.inputs["Strength"].default_value = grain["strength"]
+    bump.inputs["Distance"].default_value = grain["depth_angstrom"] * .01
+    tree.links.new(cells.outputs["Distance"], bump.inputs["Height"])
+    tree.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    tone = tree.nodes.new("ShaderNodeSeparateColor")
+    tree.links.new(cells.outputs["Color"], tone.inputs[0])
+    shade = tree.nodes.new("ShaderNodeMapRange")
+    shade.name = "Grain tint"
+    shade.inputs["To Min"].default_value = 1.0 - grain["pigment"]
+    shade.inputs["To Max"].default_value = 1.0 + grain["pigment"] * .5
+    tree.links.new(tone.outputs[0], shade.inputs["Value"])
+    tint = tree.nodes.new("ShaderNodeVectorMath")
+    tint.name = "Sand pigment"
+    tint.operation = "SCALE"
+    if pigment is None:
+        tint.inputs[0].default_value = base[:3]
+    else:
+        tree.links.new(pigment, tint.inputs[0])
+    tree.links.new(shade.outputs["Result"], tint.inputs["Scale"])
+    return tint.outputs["Vector"]
+
+
 def apply_material_effects(tree, bsdf, config, rgba):
     if config.get("emission_attribute"):
         emission = tree.nodes.new("ShaderNodeAttribute")
@@ -160,6 +192,18 @@ def apply_material_effects(tree, bsdf, config, rgba):
             strength = _math(tree, "ADD", config.get("emission_strength", 0),
                              _math(tree, "MULTIPLY", edge, highlight["strength"]))
             tree.links.new(strength, bsdf.inputs["Emission Strength"])
+    if config.get("grain"):
+        pigment = _apply_grain(tree, bsdf, config["grain"], pigment, rgba(config.get("base_color", "#A9C7E7")))
+    if "tint_strength" in config:
+        # Light crosses many glass surfaces and each one multiplies the pigment.
+        tint = tree.nodes.new("ShaderNodeGamma")
+        tint.name = "Glass tint strength"
+        tint.inputs["Gamma"].default_value = config["tint_strength"]
+        if pigment is None:
+            tint.inputs["Color"].default_value = rgba(config.get("base_color", "#A9C7E7"))
+        else:
+            tree.links.new(pigment, tint.inputs["Color"])
+        pigment = tint.outputs["Color"]
     if pigment is not None:
         shadow = tree.nodes.get("Clay shadow")
         tree.links.new(pigment, shadow.inputs[1] if shadow else bsdf.inputs["Base Color"])

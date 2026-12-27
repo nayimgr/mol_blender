@@ -15,7 +15,7 @@ structure. To preserve the protein's geometry, keep the rendered protein intact
 and let AI build the scene around it. If the generator redraws the protein, check
 it against the original render.
 
-Start with one of the 17 [built-in presets](#preset-gallery), from soft pastel
+Start with one of the 21 [built-in presets](#preset-gallery), from soft pastel
 ribbons to frosted surfaces and vivid binding-site views. If you have a PNG with a
 style you love, the [recreate-render-preset skill](#claude-code-and-codex) can use it
 as a visual reference, refine the look through local previews and save a reusable

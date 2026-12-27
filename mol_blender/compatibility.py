@@ -25,7 +25,8 @@ CAPABILITIES = frozenset(('representation.cartoon', 'representation.ribbon', 're
     'camera.depth_of_field', 'camera.reference_framing', 'camera.relative_pose', 'animation.camera_orbit',
     'animation.camera_path', 'animation.molecular_states', 'animation.cutaway_lid', 'encoding.ffmpeg',
     'geometry.chain_sequence_palettes', 'geometry.branch_atom_colors', 'geometry.polar_contacts',
-    'material.attribute_emission', 'material.emission_halo', 'representation.rounded_cutaway'))
+    'material.attribute_emission', 'material.emission_halo', 'representation.rounded_cutaway',
+    'geometry.chain_scheme', 'representation.fused_mesh', 'material.grain', 'material.fur'))
 MESSAGES = {
     'engine_build_mismatch':'Worker engine build does not match the admitted execution.',
     'engine_protocol_mismatch':'Worker engine protocol is incompatible.',

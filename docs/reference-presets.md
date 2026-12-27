@@ -2,7 +2,7 @@
 
 Choose a built-in look with `--preset ID` in the CLI or `preset=ID` in PyMOL.
 `mint_sky_assembly` is the default. The [README gallery](../README.md#preset-gallery)
-shows featured styles; `mol-blender presets` lists all 17 built-ins and your
+shows featured styles; `mol-blender presets` lists all 21 built-ins and your
 saved presets. PNG is the default output; `--save-blend` explicitly saves a scene.
 
 ## Public structure examples
@@ -25,6 +25,43 @@ Use the complete 7PZB entry to include DNA chains E/F as well as C/D.
 [Gallery metadata](../examples/presets/gallery.json) records input provenance,
 views and render settings. A preset supplies appearance; the molecular input,
 chain selections and saved camera determine the composition.
+
+## Flare family: neutral context, highlighted chains
+
+Four presets share thick rounded cartoons, a soft neutral gradient background and
+matte neutral context chains. None depends on chain letters:
+
+| Preset | Highlighted chains |
+| --- | --- |
+| `flare_clay` | Matte |
+| `flare_sand` | Sandy grain, also on the context |
+| `flare_fur` | Short fur made of real strands |
+| `flare_glass` | Tinted clear glass |
+
+`geometry.chain_scheme` controls the colors:
+
+- `highlight_chains`: `"auto"` (default) or a list such as `["A"]`. Auto picks the
+  protein chains near the shortest length when that is at most 70% of the longest
+  chain, as with a binder on its target; otherwise the first protein chain. Name the
+  chains when that is not what you want.
+- `highlight_mode`: `"sequence"` runs the palette from N to C terminus; `"chain"`
+  gives each highlighted chain one flat step of the palette.
+- `highlight`: `flare`, `crest`, `mako`, `rocket` (sampled from seaborn) or 2–8 hex colors.
+- `context`: 1–8 hex colors, spread across the context chains in file order.
+
+```sh
+echo '{"geometry":{"chain_scheme":{"highlight_chains":["B"],"highlight":"crest"}}}' > scheme.json
+mol-blender render pose.pse --preset flare_clay --overrides-json scheme.json -o out.png
+```
+
+A style selection takes `"role": "highlight"` or `"context"` instead of a chain, so
+each group can have its own representation and material. Texture controls work in any
+preset: material `grain` (sizes in angstrom), `fur` (`density` is strands per square
+angstrom, at most 1.5 million strands), `ior` and `tint_strength` for glass, and style
+`fuse_angstrom`, which merges overlapping cartoon segments into one solid at that
+voxel size so glass and fur do not show inner walls. Fur and fused meshes cannot
+follow molecular-state animations. Fur strands in a saved `.blend` are baked: changing
+the fur settings requires a new render.
 
 ## Select and customize
 
