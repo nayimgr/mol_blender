@@ -30,12 +30,12 @@ molblender [models] [preset NAME] [output PATH] [width W] [height H] [rough true
 molblender export PATH [models] [dssp true|false]
 ```
 
-- `molblender rough true` renders a quick preview with `flare_clay`, the default
+- `molblender rough true` renders a quick preview with `crest_clay`, the default
   preset in ChimeraX (other clients keep `mint_sky_assembly`), and
   shows a thumbnail and the file path in the Log. Without `output`, the PNG is
   kept under the system temporary folder in `mol-blender-chimerax/`.
 - `highlight`, `palette` and `rainbow` adjust the
-  [flare presets](reference-presets.md#flare-family-neutral-context-highlighted-chains):
+  [flare and crest presets](reference-presets.md#flare-and-crest-neutral-context-highlighted-chains):
   `molblender preset flare_clay highlight #1/A palette crest rainbow false`. The whole
   chain of any selected residue is highlighted. Other presets reject these options.
 - `molblender export scene.json` writes the bundle only; render it later with

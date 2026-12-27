@@ -30,7 +30,7 @@ from chimerax_bridge.export import build_render_payload  # noqa: E402
 
 
 # ChimeraX only; the CLI, PyMOL and MCP keep the shared renderer default.
-DEFAULT_PRESET = "flare_clay"
+DEFAULT_PRESET = "crest_clay"
 
 
 def config_root() -> Path:
@@ -79,7 +79,7 @@ def render_command(bundle: Path, output: Path, *, preset=None, width=None, heigh
 
 
 def scheme_overrides(payload, highlight=None, palette=None, rainbow=None) -> dict:
-    """Style edits for presets with a chain_scheme (the flare_* family)."""
+    """Style edits for presets with a chain_scheme (the flare_* and crest_* families)."""
     scheme = {}
     if highlight is not None:
         mapping = payload.get("provenance", {}).get("chain_mapping")

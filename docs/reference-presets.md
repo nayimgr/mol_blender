@@ -2,7 +2,7 @@
 
 Choose a built-in look with `--preset ID` in the CLI or `preset=ID` in PyMOL.
 `mint_sky_assembly` is the default. The [README gallery](../README.md#preset-gallery)
-shows featured styles; `mol-blender presets` lists all 21 built-ins and your
+shows featured styles; `mol-blender presets` lists all 23 built-ins and your
 saved presets. PNG is the default output; `--save-blend` explicitly saves a scene.
 
 ## Public structure examples
@@ -26,9 +26,9 @@ Use the complete 7PZB entry to include DNA chains E/F as well as C/D.
 views and render settings. A preset supplies appearance; the molecular input,
 chain selections and saved camera determine the composition.
 
-## Flare family: neutral context, highlighted chains
+## Flare and crest: neutral context, highlighted chains
 
-Four presets share thick rounded cartoons, a soft neutral gradient background and
+Six presets share thick rounded cartoons, a soft neutral gradient background and
 matte neutral context chains. None depends on chain letters:
 
 | Preset | Highlighted chains |
@@ -37,6 +37,13 @@ matte neutral context chains. None depends on chain letters:
 | `flare_sand` | Sandy grain, also on the context |
 | `flare_fur` | Short fur made of real strands |
 | `flare_glass` | Tinted clear glass |
+| `crest_clay` | Matte, green-to-blue `crest` palette |
+| `crest_clay_dark` | Matte, for dark pages: near-black background, graphite context, brighter crest |
+
+Rendered from the same view, `crest_clay` and `crest_clay_dark` line up and can be
+swapped by a page's light/dark theme. World colors are linear values, so dark
+backgrounds need much smaller hex values than their appearance: `#030303` renders
+as about `#1C1C1C`.
 
 `geometry.chain_scheme` controls the colors:
 

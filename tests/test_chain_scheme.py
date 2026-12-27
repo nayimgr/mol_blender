@@ -5,7 +5,7 @@ import pytest
 from mol_blender import chain_scheme, core
 from mol_blender.presets import preset_path, required_capabilities
 
-FLARE = ("flare_clay", "flare_sand", "flare_fur", "flare_glass")
+SCHEME_PRESETS = ("flare_clay", "flare_sand", "flare_fur", "flare_glass", "crest_clay", "crest_clay_dark")
 
 
 def style(name="flare_clay"):
@@ -55,8 +55,8 @@ def test_styles_without_scheme_are_untouched():
     assert chain_scheme.resolve(doc, {"A": 1}, ["A"]) is doc
 
 
-@pytest.mark.parametrize("name", FLARE)
-def test_flare_presets_need_no_chain_letters(name):
+@pytest.mark.parametrize("name", SCHEME_PRESETS)
+def test_scheme_presets_need_no_chain_letters(name):
     doc = core.load_and_validate_style_json(preset_path(name))
     assert not any("chain" in s["selection"] or "chain" in s["selection"].get("query", "") for s in doc["styles"])
     assert "geometry.chain_scheme" in required_capabilities(doc)

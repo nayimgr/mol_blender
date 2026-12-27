@@ -373,6 +373,40 @@
     "default": false
   },
   {
+    "id": "crest_clay",
+    "aliases": [],
+    "description": "Matte thick cartoons on a light background: neutral context chains, highlighted chains in the crest palette.",
+    "material": "clay",
+    "representations": [
+      "cartoon",
+      "sticks"
+    ],
+    "width": 1600,
+    "height": 1200,
+    "samples": 128,
+    "chain_specific": false,
+    "chain_selections": [],
+    "example_structure": "",
+    "default": false
+  },
+  {
+    "id": "crest_clay_dark",
+    "aliases": [],
+    "description": "Dark-page version of crest_clay: graphite context chains and a brighter crest palette.",
+    "material": "clay",
+    "representations": [
+      "cartoon",
+      "sticks"
+    ],
+    "width": 1600,
+    "height": 1200,
+    "samples": 128,
+    "chain_specific": false,
+    "chain_selections": [],
+    "example_structure": "",
+    "default": false
+  },
+  {
     "id": "flare_sand",
     "aliases": [],
     "description": "Thick cartoons with sandy grain: neutral context chains and flare highlighted chains.",

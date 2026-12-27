@@ -222,5 +222,5 @@ def test_chimerax_default_preset_is_a_builtin():
     import inspect
     from chimerax_bridge import molblender_cmd
     from mol_blender.presets import DEFAULT_PRESET, PRESET_STYLE_FILENAMES
-    assert inspect.signature(molblender_cmd.molblender).parameters["preset"].default == "flare_clay"
-    assert "flare_clay" in PRESET_STYLE_FILENAMES and DEFAULT_PRESET == "mint_sky_assembly"
+    assert inspect.signature(molblender_cmd.molblender).parameters["preset"].default == "crest_clay"
+    assert "crest_clay" in PRESET_STYLE_FILENAMES and DEFAULT_PRESET == "mint_sky_assembly"
